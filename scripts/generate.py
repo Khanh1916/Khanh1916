@@ -576,14 +576,17 @@ def anim_oracle(repo):
 
 
 def anim_secbaseline(repo):
-    """149-control matrix and pass/drift TUI telemetry inside [20..380, 114..228]."""
+    """Control matrix and pass/drift TUI telemetry inside [20..380, 114..228]."""
+    # The count comes from the repo's About text, so keep that current when the catalog grows.
     match = re.search(r"(\d+) CIS-style", repo.get("description") or "")
-    controls = int(match.group(1)) if match else 149
+    controls = int(match.group(1)) if match else 236
     total = 10
-    columns = 30
-    cell, gap = 9, 3
+    rows = 6
+    columns = -(-controls // rows)
+    pitch = min(12, 362 // columns)  # one cell per control, however many, inside 360px
+    cell, gap = pitch - 2, 2
     x0, y0 = 20, 136
-    rng = random.Random(149)
+    rng = random.Random(controls)
     drifted = set(rng.sample(range(controls), 3))
     body = runs(20, 126, [("[audit] ", DIM), (f"{controls} CIS controls", TEXT)], 12)
     body += f'<g class="dr">{t(380, 126, "[! 3 DRIFT]", 12, RED, True, "end")}</g>'
